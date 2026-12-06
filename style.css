@@ -71,3 +71,32 @@ nav button[data-tab="today"]{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http:
 nav button[data-tab="car"]{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 16.5v-4l2.2-5.2A2 2 0 0 1 7 6h10a2 2 0 0 1 1.8 1.3L21 12.5v4%22/%3E%3Cpath d=%22M3 16.5h18%22/%3E%3Ccircle cx=%227.5%22 cy=%2218.6%22 r=%221.7%22/%3E%3Ccircle cx=%2216.5%22 cy=%2218.6%22 r=%221.7%22/%3E%3Cpath d=%22M5.5 12.5h13%22/%3E%3C/svg%3E")}
 nav button[data-tab="maint"]{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8z%22/%3E%3C/svg%3E")}
 nav button[data-tab="exp"]{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 2.5H6.5A2.5 2.5 0 0 0 4 5v14a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 19V8.5z%22/%3E%3Cpolyline points=%2214 2.5 14 8.5 20 8.5%22/%3E%3Cline x1=%2216%22 y1=%2213%22 x2=%228%22 y2=%2213%22/%3E%3Cline x1=%2216%22 y1=%2217%22 x2=%228%22 y2=%2217%22/%3E%3C/svg%3E")}
+
+/* ===== light mode ===== */
+html[data-theme="light"]{
+--bg:#eef4f0;--g:#0f9f6a;--g2:#0a7a52;--t:#08231a;--m:#5b7a6c;
+--card:rgba(255,255,255,.8);--line:rgba(8,40,28,.13);--warn:#b26a00;--bad:#c62828;
+--ink:#ffffff;--stat:rgba(8,40,28,.055);--navfade:rgba(238,244,240,.96);--navwrap:rgba(255,255,255,.92);
+--navon:rgba(15,159,106,.14);--sheet:#ffffff;--input:rgba(8,40,28,.05);--toast:#0a7a52;
+--glow:rgba(15,159,106,.28);--chipon:rgba(15,159,106,.13);--tag:rgba(15,159,106,.12);
+--bgimg:radial-gradient(900px 500px at 80% -10%,rgba(15,159,106,.16),transparent 60%),radial-gradient(700px 500px at -10% 40%,rgba(10,122,82,.1),transparent 60%),linear-gradient(#eef4f0,#eef4f0)
+}
+html[data-theme="light"] body{color:var(--t)}
+html[data-theme="light"] .card{box-shadow:0 8px 26px rgba(8,40,28,.08)}
+html[data-theme="light"] nav button::before{background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.55) 55%,rgba(15,159,106,.10));border-color:rgba(8,40,28,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 4px 12px rgba(8,40,28,.08)}
+html[data-theme="light"] nav button.on::before{background:linear-gradient(150deg,rgba(15,159,106,.26),rgba(15,159,106,.06) 60%,rgba(255,255,255,.6));border-color:rgba(15,159,106,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(15,159,106,.18)}
+html[data-theme="light"] .fab{background:linear-gradient(150deg,rgba(15,159,106,.9),rgba(10,122,82,.95));color:#fff;border-color:rgba(255,255,255,.7);box-shadow:0 10px 26px rgba(15,159,106,.3),inset 0 1px 0 rgba(255,255,255,.6)}
+html[data-theme="light"] .prog{background:rgba(8,40,28,.09)}
+html[data-theme="light"] .sheet{background:rgba(8,40,28,.4)}
+html[data-theme="light"] .toast{color:#fff}
+html[data-theme="light"] .big{color:var(--g)}
+
+/* ===== header controls / fuel calc / user line ===== */
+.tr{display:flex;align-items:center;gap:8px}
+.tbtn{width:34px;height:34px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--t);display:grid;place-items:center;cursor:pointer;padding:0;backdrop-filter:blur(10px)}
+.tbtn svg{width:17px;height:17px}
+.calc{margin-top:12px;background:var(--tag);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--m);line-height:1.7}
+.calc b{color:var(--g);font-size:16px}
+.whoLine{margin-top:14px;font-size:12.5px;color:var(--m);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;color:var(--g);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:0}
+.unit{font-size:15px;color:var(--m);font-weight:400}
