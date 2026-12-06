@@ -189,7 +189,7 @@ function openForm(type){
   `<div class="whoLine">هيتسجل باسم ${whoTag({who:me,gname:gname})}</div>`+
   `<div class="row" style="margin-top:16px;gap:10px"><button class="btn" id="fsave">حفظ</button><button class="btn ghost" id="fcancel" style="width:40%">إلغاء</button></div><div class="note" id="ferr" style="color:var(--bad)"></div>`;
  sheet(html);
- if(type==='fuel'){const up=()=>{const a=+($('#f_amount').value||0),p=price92();$('#fcalc').innerHTML=a>0?`= <b>${nf2(litersOf(a))} لتر</b> · سعر 92 الرسمي ${nf2(p)} ج/لتر``:اكتب المبلغ وأنا أحسب اللترات على سعر 92 الرسمي (${nf2(p)} ج/لتر)`};$('#f_amount').addEventListener('input',up);up()}
+ if(type==='fuel'){const up=()=>{const a=+($('#f_amount').value||0),p=price92();$('#fcalc').innerHTML=a>0?`= <b>${nf2(litersOf(a))} لتر</b> · سعر 92 الرسمي ${nf2(p)} ج/لتر`:`اكتب المبلغ وأنا أحسب اللترات على سعر 92 الرسمي (${nf2(p)} ج/لتر)`};$('#f_amount').addEventListener('input',up);up()}
  $('#fcancel').onclick=closeSheet;
  $('#fsave').onclick=()=>{
   const e={id:type+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type,who:me,ts:Date.now()};
