@@ -1,0 +1,304 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06140f"><title>أرباحي</title><style>@import url('https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;800&display=swap');
+:root{
+--bg:#06140f;--g:#2ee59d;--g2:#14a36b;--t:#eafff5;--m:#8fb5a4;
+--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--warn:#ffb84a;--bad:#ff6b6b;
+--ink:#03150d;--stat:rgba(0,0,0,.2);--navfade:rgba(6,20,15,.95);--navwrap:rgba(18,40,32,.85);
+--navon:rgba(46,229,157,.16);--sheet:#0c2219;--input:rgba(255,255,255,.07);--toast:#0f3a29;
+--glow:rgba(46,229,157,.4);--chipon:rgba(46,229,157,.18);--tag:rgba(46,229,157,.14);
+--bgimg:radial-gradient(900px 500px at 80% -10%,rgba(46,229,157,.18),transparent 60%),radial-gradient(700px 500px at -10% 40%,rgba(20,163,107,.16),transparent 60%),linear-gradient(#06140f,#06140f)
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t);font-family:'Noto Kufi Arabic',system-ui,sans-serif;font-size:15px}
+body{min-height:100vh;background:var(--bgimg);background-attachment:fixed}
+#app{max-width:520px;margin:0 auto;padding:18px 16px 128px}
+h1{font-size:22px;margin:6px 0 2px;font-weight:800}
+.sub{color:var(--m);font-size:12.5px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.card h2{font-size:13px;color:var(--m);margin:0 0 10px;font-weight:400}
+.big{font-size:34px;font-weight:800;color:var(--g);line-height:1.2}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--stat);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:20px;margin-top:4px}
+.stat span{color:var(--m);font-size:12px}
+.pos{color:var(--g)}.neg{color:var(--bad)}
+.entry{display:flex;gap:10px;align-items:stretch;padding:10px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border:0}
+.bar{width:4px;border-radius:4px;flex:none}
+.entry .main{flex:1;min-width:0}
+.entry .t{font-weight:800;font-size:14px}
+.entry .d{color:var(--m);font-size:12px;margin-top:2px}
+.entry .amt{font-weight:800;white-space:nowrap}
+.who{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--m)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.x{background:none;border:0;color:var(--m);font:inherit;font-size:18px;padding:0 4px;cursor:pointer}
+.btn{background:linear-gradient(135deg,var(--g),var(--g2));color:var(--ink);border:0;border-radius:14px;padding:13px 18px;font:inherit;font-weight:800;font-size:15px;width:100%;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--t);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:8px 14px;font-size:13px;border-radius:12px}
+.due{margin:8px 0}
+.due .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.prog{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--g2),var(--g));border-radius:8px}
+.prog i.w{background:var(--warn)}.prog i.l{background:var(--bad)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--navfade) 40%);z-index:5}
+nav div{display:flex;max-width:496px;width:100%;background:var(--navwrap);border:1px solid var(--line);border-radius:22px;padding:5px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;background:none;border:0;color:var(--m);font:inherit;font-size:11.5px;padding:8px 2px 7px;border-radius:17px;cursor:pointer}
+nav button.on{background:var(--navon);color:var(--g);font-weight:800}
+.fab{position:fixed;bottom:96px;left:18px;width:56px;height:56px;border-radius:50%;border:1px solid rgba(190,255,228,.42);background:linear-gradient(150deg,rgba(46,229,157,.5),rgba(20,163,107,.22));color:#f2fffa;font-size:30px;font-weight:800;line-height:1;backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);box-shadow:0 10px 26px rgba(46,229,157,.26),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(0,0,0,.2);text-shadow:0 1px 2px rgba(0,0,0,.35);z-index:6;cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet>div{background:var(--sheet);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:520px;max-height:92vh;overflow:auto}
+.sheet h3{margin:0 0 12px;font-size:17px}
+label{display:block;color:var(--m);font-size:12.5px;margin:10px 0 5px}
+input,select{width:100%;background:var(--input);border:1px solid var(--line);border-radius:12px;color:var(--t);font:inherit;padding:12px;font-size:16px}
+select option{background:var(--sheet)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--t);font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--chipon);border-color:var(--g);color:var(--g)}
+.status{font-size:11.5px;color:var(--m);display:flex;align-items:center;gap:6px}
+.empty{color:var(--m);text-align:center;padding:18px;font-size:13px}
+.note{color:var(--m);font-size:12px;margin-top:10px;line-height:1.7}
+.top{display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:11px;background:var(--tag);color:var(--g);padding:3px 9px;border-radius:20px}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--toast);border:1px solid var(--g);padding:10px 16px;border-radius:14px;font-size:13px;z-index:30}
+
+/* ===== glass icons (nav + fab), single dark-green theme ===== */
+nav button::before{content:"";width:34px;height:34px;border-radius:12px;background:linear-gradient(150deg,rgba(255,255,255,.17),rgba(255,255,255,.03) 55%,rgba(46,229,157,.10));border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -8px 14px rgba(0,0,0,.22),0 4px 12px rgba(0,0,0,.26);backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%);transition:background .25s,border-color .25s,box-shadow .25s}
+nav button::after{content:"";position:absolute;top:25px;left:50%;transform:translate(-50%,-50%);width:19px;height:19px;background:currentColor;opacity:.9;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;pointer-events:none}
+nav button.on::before{background:linear-gradient(150deg,rgba(46,229,157,.34),rgba(46,229,157,.08) 60%,rgba(255,255,255,.08));border-color:rgba(120,255,205,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -8px 14px rgba(0,0,0,.18),0 6px 18px rgba(46,229,157,.28)}
+nav button.on::after{opacity:1}
+nav button[data-tab="profit"]{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%2222 7 13.5 15.5 8.5 10.5 2 17%22/%3E%3Cpolyline points=%2216 7 22 7 22 13%22/%3E%3C/svg%3E")}
+nav button[data-tab="today"]{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%224.5%22 width=%2218%22 height=%2217%22 rx=%223.5%22/%3E%3Cline x1=%228%22 y1=%222.5%22 x2=%228%22 y2=%226.5%22/%3E%3Cline x1=%2216%22 y1=%222.5%22 x2=%2216%22 y2=%226.5%22/%3E%3Cline x1=%223%22 y1=%2210%22 x2=%2221%22 y2=%2210%22/%3E%3Cline x1=%228%22 y1=%2214.5%22 x2=%228%22 y2=%2214.6%22/%3E%3Cline x1=%2212%22 y1=%2214.5%22 x2=%2212%22 y2=%2214.6%22/%3E%3C/svg%3E")}
+nav button[data-tab="car"]{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 16.5v-4l2.2-5.2A2 2 0 0 1 7 6h10a2 2 0 0 1 1.8 1.3L21 12.5v4%22/%3E%3Cpath d=%22M3 16.5h18%22/%3E%3Ccircle cx=%227.5%22 cy=%2218.6%22 r=%221.7%22/%3E%3Ccircle cx=%2216.5%22 cy=%2218.6%22 r=%221.7%22/%3E%3Cpath d=%22M5.5 12.5h13%22/%3E%3C/svg%3E")}
+nav button[data-tab="maint"]{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8z%22/%3E%3C/svg%3E")}
+nav button[data-tab="exp"]{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 2.5H6.5A2.5 2.5 0 0 0 4 5v14a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 19V8.5z%22/%3E%3Cpolyline points=%2214 2.5 14 8.5 20 8.5%22/%3E%3Cline x1=%2216%22 y1=%2213%22 x2=%228%22 y2=%2213%22/%3E%3Cline x1=%2216%22 y1=%2217%22 x2=%228%22 y2=%2217%22/%3E%3C/svg%3E")}
+
+#app{max-width:520px;margin:0 auto;padding:18px 16px 96px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;margin:12px 0 6px;font-size:13px;color:var(--muted,#9aa)}
+.btn{width:100%}
+.sheet h3{margin:0 0 10px}
+</style></head><body><div id="app"></div><script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,collection,getDocs,deleteDoc,onSnapshot,query,where,arrayUnion} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const FIREBASE={apiKey:"AIzaSyCuGmck2iNoo7KZOmq637uEwEhttQhBAsE",authDomain:"arbahy-4ae35.firebaseapp.com",projectId:"arbahy-4ae35",storageBucket:"arbahy-4ae35.firebasestorage.app",messagingSenderId:"282155507949",appId:"1:282155507949:web:330b626bddf423a3912ce4"};
+const app=initializeApp(FIREBASE),auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.querySelector(s);
+const nf=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:1});
+const money=n=>nf(Math.round(n||0))+' ج';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());
+const KINDS=['زيت المحرك','فلتر زيت','فلتر هواء','إطارات','فرامل','بطارية','صيانة دورية','أخرى'];
+const CATS=['غسيل','موقف','مخالفة','رسوم وتراخيص','قطع وإكسسوار','أخرى'];
+
+let U=null,profile={},car=null,entries=[],days={},tab='profit',busy=false,unsub=null;
+
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
+function sheet(h){closeSheet();const d=document.createElement('div');d.className='sheet';d.id='sheetEl';d.innerHTML='<div>'+h+'</div>';d.addEventListener('click',e=>{if(e.target===d)closeSheet()});document.body.appendChild(d);}
+function closeSheet(){const s=$('#sheetEl');if(s)s.remove();}
+
+/* ---------- data ---------- */
+function basis(){
+ let cost=0,km=0;
+ entries.forEach(e=>{if(e.type==='fuel'||e.type==='service')cost+=+e.amount||0;if(e.type==='km')km+=+e.km||0});
+ if(!(km>0)){const od=entries.filter(e=>+e.odo>0).map(e=>+e.odo);if(od.length>1)km=Math.max(...od)-Math.min(...od);}
+ const ok=cost>0&&km>=50;
+ return {cost,km,ok,cpk:ok?cost/km:0};
+}
+function carStats(){
+ let cost=0,km=0,odo=0;const by={};
+ entries.forEach(e=>{if(['fuel','service','expense'].includes(e.type)){cost+=+e.amount||0;by[e.who]=(by[e.who]||0)+(+e.amount||0)}if(e.type==='km')km+=+e.km||0;if(+e.odo>0)odo=Math.max(odo,+e.odo)});
+ return {cost,km,odo,by};
+}
+function dayNet(r){if(!r||r.cpk==null||r.income==null)return null;return (+r.income||0)-(+r.km||0)*r.cpk;}
+function agg(from,to){let inc=0,km=0,daysN=0,net=0,miss=0;
+ Object.keys(days).forEach(k=>{if(k>=from&&k<=to){const r=days[k];daysN++;inc+=+r.income||0;km+=+r.km||0;const n=dayNet(r);if(n==null)miss++;else net+=n}});
+ return {inc,km,days:daysN,net,miss};}
+
+async function loadAll(){
+ profile={};
+ if(U){const p=await getDoc(doc(db,'drivers',U.uid));if(p.exists())profile=p.data();}
+ const q=query(collection(db,'cars'),where('members','array-contains',U.uid));
+ const snap=await getDocs(q);
+ car=snap.empty?null:{id:snap.docs[0].id,...snap.docs[0].data()};
+ days={};
+ const ds=await getDocs(collection(db,'drivers',U.uid,'days'));
+ ds.forEach(d=>days[d.id]=d.data());
+ if(unsub){unsub();unsub=null;}
+ if(car){unsub=onSnapshot(collection(db,'cars',car.id,'entries'),s=>{entries=s.docs.map(d=>({id:d.id,...d.data()}));render();});}
+ else entries=[];
+}
+
+/* ---------- actions ---------- */
+async function signIn(){
+ try{await signInWithPopup(auth,new GoogleAuthProvider());}
+ catch(e){toast('مش عارف أفتح جوجل. جرّب تاني.');console.error(e);}
+}
+async function makeCar(name){
+ const ref=doc(collection(db,'cars'));
+ const code=Math.random().toString(36).slice(2,8).toUpperCase();
+ await setDoc(ref,{name,ownerUid:U.uid,members:[U.uid],createdAt:Date.now()});
+ await setDoc(doc(db,'invites',code),{carId:ref.id,createdAt:Date.now()});
+ await loadAll();render();toast('العربية اتضافت. كود الدعوة '+code);
+}
+async function joinCar(code){
+ const s=await getDoc(doc(db,'invites',code.trim().toUpperCase()));
+ if(!s.exists()){toast('الكود غلط');return;}
+ await setDoc(doc(db,'cars',s.data().carId),{members:arrayUnion(U.uid)},{merge:true});
+ await loadAll();render();toast('اتضفت للعربية');
+}
+async function saveDay(){
+ if(busy)return;busy=true;
+ const inc=parseFloat($('#pi').value),km=parseFloat($('#pk').value),odo=parseFloat($('#podo').value);
+ if(!(inc>=0)){toast('اكتب صافي الدخل');busy=false;return;}
+ if(!(km>=0)){toast('اكتب الكيلومترات');busy=false;return;}
+ const B=basis(),d=today(),rec={income:inc,km,at:Date.now()};
+ if(B.ok){rec.cpk=B.cpk;rec.basis={cost:B.cost,km:B.km};}else rec.cpk=null;
+ if(odo>0)rec.odo=odo;
+ try{
+  await setDoc(doc(db,'drivers',U.uid,'days',d),rec);
+  days[d]=rec;
+  if(car&&km>0)await setDoc(doc(db,'cars',car.id,'entries','km-'+d+'-'+U.uid),{type:'km',who:U.uid,name:profile.name||'',km,date:d,ts:Date.now()});
+  if(car&&odo>0)await setDoc(doc(db,'cars',car.id,'entries','odo-'+d+'-'+U.uid),{type:'odo',who:U.uid,name:profile.name||'',odo,date:d,ts:Date.now()});
+  render();toast(rec.cpk==null?'اتسجل. الصافي مش متاح لحد ما تسجل بنزين أو صيانة.':'اتسجل اليوم');
+ }catch(e){console.error(e);toast('مش قادر أحفظ. جرّب تاني.');}
+ busy=false;
+}
+async function addEntry(type,vals){
+ if(!car){toast('ضيف عربيتك الأول');return;}
+ const id=type+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ const e={type,who:U.uid,name:profile.name||'',ts:Date.now(),...vals};
+ try{await setDoc(doc(db,'cars',car.id,'entries',id),e);toast('اتحفظ');closeSheet();}
+ catch(err){console.error(err);toast('مش قادر أحفظ');}
+}
+async function delEntry(id){
+ try{await deleteDoc(doc(db,'cars',car.id,'entries',id));toast('اتمسح');}catch(e){toast('مش قادر أمسح');}
+}
+
+/* ---------- views ---------- */
+function head(t,sub){return `<div class="top"><div><h1>${t}</h1><div class="sub">${sub}</div></div></div>`;}
+function aggCard(lbl,A){return `<div class="card stat"><span>${lbl} (تقديري)</span><b class="${A.net<0?'neg':'pos'}">${A.days&&A.days>A.miss?money(A.net):'مش متاح'}</b><span>${nf(A.km)} كم · ${nf(A.days)} يوم${A.miss?` · ${nf(A.miss)} يوم مش محسوب`:''}</span></div>`;}
+
+function tProfit(){
+ const d=today(),p=days[d]||{},net=dayNet(p),B=basis();
+ const now=new Date(),dow=(now.getDay()+1)%7,ws=new Date(now);ws.setDate(now.getDate()-dow);
+ const W=agg(dstr(ws),d),M=agg(d.slice(0,8)+'01',d);
+ const list=Object.keys(days).sort().reverse().slice(0,14);
+ const result=p.income==null?'<div class="empty">اكتب رقمين من إن درايف وسجّل</div>':
+ `<div class="row"><span>الدخل</span><b>${money(p.income)}</b></div>
+  <div class="row" style="margin-top:6px"><span>الكيلومترات</span><b>${nf(p.km)} كم</b></div>
+  ${net==null?`<div class="row" style="margin-top:10px"><span>صافي الربح التقديري</span><b>مش متاح</b></div><div class="note" style="color:var(--warn)">محتاج بنزين أو صيانة مسجلة على العربية و٥٠ كم على الأقل عشان أحسب تكلفة الكيلومتر.</div>`
+  :`<div class="row" style="margin-top:10px"><span>صافي الربح التقديري</span><b class="big ${net<0?'neg':'pos'}">${money(net)}</b></div>
+    <div class="note">المتوسط ${nf(p.cpk)} ج/كم${p.basis?`، من ${money(p.basis.cost)} بنزين وصيانة على ${nf(p.basis.km)} كم`:''}. مثبت على اليوم ده.</div>`}`;
+ return head('الأرباح','عندك إنت بس، محدش تاني بيشوفها')+
+ `<div class="card"><h2>سجّل اليوم من شاشة إن درايف</h2>
+   <label>صافي الدخل بعد العمولة (ج)</label><input id="pi" type="number" inputmode="decimal" value="${p.income??''}" placeholder="420">
+   <label>كيلومترات اليوم</label><input id="pk" type="number" inputmode="decimal" value="${p.km??''}" placeholder="95">
+   <label>قراءة العداد (اختياري)</label><input id="podo" type="number" inputmode="decimal" value="${p.odo??''}" placeholder="45678">
+   <div style="margin-top:14px"><button class="btn" id="psave">سجّل اليوم</button></div>
+   <div class="note">الكيلومترات بتروح لصفحة العربية المشتركة عشان تكلفة الكيلومتر. الدخل لأ.</div></div>
+ <div class="card"><h2>نتيجة اليوم</h2>${result}</div>
+ <div class="grid2">${aggCard('صافي الأسبوع',W)}${aggCard('صافي الشهر',M)}</div>
+ <div class="card"><h2>الأيام</h2>${list.length?list.map(k=>{const r=days[k],n=dayNet(r);return `<div class="entry"><div class="main"><div class="t">${k}</div><div class="d">دخل ${money(r.income)} · ${nf(r.km)} كم${n==null?' · الصافي مش متاح':''}</div></div><div class="amt ${n==null?'':(n<0?'neg':'pos')}">${n==null?'—':money(n)}</div></div>`}).join(''):'<div class="empty">لسه مفيش أيام</div>'}</div>`;
+}
+
+function tCar(){
+ if(!car)return head('العربية','لسه مفيش عربية على حسابك')+
+  `<div class="card"><h2>ضيف عربيتك</h2><div class="note">العربية بتتشارك مع شخص واحد بس، اللي هيدخل بكود الدعوة.</div>
+   <label>اسم العربية</label><input id="cname" placeholder="فولكس فاجن باسات">
+   <div style="margin-top:12px"><button class="btn" id="cadd">ضيف العربية</button></div></div>
+  <div class="card"><h2>أو ادخل بكود دعوة</h2><input id="jcode" placeholder="كود الدعوة" style="text-transform:uppercase">
+   <div style="margin-top:12px"><button class="btn ghost" id="jgo">دخول</button></div></div>`;
+ const S=carStats(),B=basis();
+ const sorted=entries.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
+ const fuel=entries.filter(e=>e.type==='fuel').reduce((a,e)=>a+(+e.amount||0),0);
+ const svc=entries.filter(e=>e.type==='service').reduce((a,e)=>a+(+e.amount||0),0);
+ const oth=entries.filter(e=>e.type==='expense').reduce((a,e)=>a+(+e.amount||0),0);
+ const row=e=>{const amt=['fuel','service','expense'].includes(e.type)?`<div class="amt">${money(e.amount)}</div>`:'';
+  const ttl={fuel:'بنزين',service:'صيانة: '+esc(e.kind||''),expense:esc(e.category||'مصروف'),km:'كيلومترات',odo:'قراءة العداد'}[e.type]||e.type;
+  const det=[e.type==='km'?nf(e.km)+' كم':'',(+e.odo>0?'عداد '+nf(e.odo):''),e.note?esc(e.note):''].filter(Boolean).join(' · ');
+  return `<div class="entry"><div class="bar" style="background:var(--g)"></div><div class="main"><div class="t">${ttl}</div><div class="d">${esc(e.name||'')} · ${esc(e.date||'')}${det?' · '+det:''}</div></div>${amt}<button class="x" data-del="${esc(e.id)}">×</button></div>`};
+ return head('العربية','مشتركة بينك وبين شخص واحد')+
+ `<div class="card"><h2>${esc(car.name)}</h2><div class="big">${S.odo?nf(S.odo)+' كم':'—'}</div>
+   <div class="note">عداد العربية. تكلفة الكيلومتر: <b>${B.ok?nf(B.cpk)+' ج':'—'}</b>${B.ok?` (${money(B.cost)} بنزين وصيانة على ${nf(B.km)} كم)`:' (محتاجة بنزين أو صيانة و٥٠ كم)'}</div>
+   <div class="row" style="margin-top:12px"><button class="btn sm" data-add="fuel">+ بنزين</button><button class="btn sm ghost" data-add="service">+ صيانة</button><button class="btn sm ghost" data-add="expense">+ مصروف</button><button class="btn sm ghost" data-add="odo">+ عداد</button></div></div>
+ <div class="card"><h2>المصاريف</h2><div class="grid2"><div class="stat"><span>بنزين</span><b>${money(fuel)}</b></div><div class="stat"><span>صيانة</span><b>${money(svc)}</b></div><div class="stat"><span>مصاريف</span><b>${money(oth)}</b></div><div class="stat"><span>الإجمالي</span><b>${money(S.cost)}</b></div></div></div>
+ <div class="card"><h2>الحركة</h2>${sorted.length?sorted.slice(0,40).map(row).join(''):'<div class="empty">لسه مفيش حاجة مسجلة</div>'}</div>`;
+}
+
+function tAccount(){
+ const code=car?null:null;
+ return head('الحساب','إعداداتك')+
+ `<div class="card"><h2>${esc(profile.name||U.displayName||'')}</h2><div class="note">${esc(U.email)}</div>
+  <label>اسمك اللي يظهر للشخص اللي معاك على العربية</label><input id="pname" value="${esc(profile.name||U.displayName||'')}">
+  <div style="margin-top:12px"><button class="btn" id="psavename">حفظ</button></div></div>
+ ${car?`<div class="card"><h2>مشاركة العربية</h2><div class="note">${car.members.length>1?'معاك شخص واحد على العربية.':'لسه لوحدك. ابعت الكود لشخص واحد بس.'}</div>
+   <div class="chips" style="margin-top:12px">${(car.members||[]).map(m=>`<span class="chip on">${esc(m===U.uid?'إنت':m.slice(0,6))}</span>`).join('')}</div></div>`:''}
+ <div class="card"><h2>خروج</h2><div class="note">بياناتك بتفضل على حسابك، تقدر ترجع من أي تليفون.</div>
+  <div style="margin-top:12px"><button class="btn ghost" id="signout">تسجيل خروج</button></div></div>
+ <div class="card"><h2>ملاحظات</h2><div class="note">دي نسخة أولى: مفيش فيها تصدير ولا إشعارات ولا استرجاع لكلمة سر (الدخول بجوجل). الأرقام تقديرية لحد ما تسجل بنزين وصيانة.</div></div>`;
+}
+
+const TABS=[['profit','الأرباح',tProfit],['car','العربية',tCar],['account','الحساب',tAccount]];
+
+function render(){
+ if(!U){$('#app').innerHTML=`<div class="top"><div><h1>أرباحي</h1><div class="sub">ربحك الحقيقي من الشغل على إن درايف</div></div></div>
+  <div class="card"><h2>إيه اللي بيعمله</h2><div class="note">تسجل صافي الدخل والكيلومترات كل يوم، والتطبيق يخصم البنزين والصيانة ويطلعلك صافي ربحك. كل سواق ليه حسابه وبياناته لوحده، ومحدش بيشوف أرقامك.</div>
+  <div style="margin-top:16px"><button class="btn" id="gsi">تسجيل بجوجل</button></div></div>
+  <div class="card"><h2>ليه بجوجل</h2><div class="note">مفيش باسورد تحفظه. بتدخل بحساب جوجل اللي على تليفونك، وبياناتك بتفضل مربوطة بيه.</div></div>`;return;}
+ const t=TABS.find(x=>x[0]===tab)||TABS[0];
+ $('#app').innerHTML=t[2]()+`<nav><div>${TABS.map(x=>`<button data-tab="${x[0]}" class="${x[0]===t[0]?'on':''}">${x[1]}</button>`).join('')}</div></nav>`;
+}
+
+/* ---------- forms ---------- */
+const F={
+ fuel:{t:'بنزين',f:[['amount','المبلغ (ج)','number'],['liters','اللترات (اختياري)','number'],['odo','العداد (اختياري)','number'],['date','التاريخ','date'],['note','ملاحظة','text']]},
+ expense:{t:'مصروف',f:[['category','النوع','cat'],['amount','المبلغ (ج)','number'],['date','التاريخ','date'],['note','ملاحظة','text']]},
+ service:{t:'صيانة',f:[['kind','النوع','kind'],['amount','التكلفة (ج)','number'],['odo','العداد وقت الصيانة','number'],['nextKm','التالية بعد (كم)','number'],['date','التاريخ','date'],['note','ملاحظة','text']]},
+ odo:{t:'قراءة العداد',f:[['odo','العداد (كم)','number'],['date','التاريخ','date']]}
+};
+function openForm(type){
+ const cfg=F[type];
+ sheet(`<h3>${cfg.t}</h3>`+cfg.f.map(([k,l,ty])=>{
+  if(ty==='cat')return `<label>${l}</label><select id="f_${k}">${CATS.map(c=>`<option>${c}</option>`).join('')}</select>`;
+  if(ty==='kind')return `<label>${l}</label><select id="f_${k}">${KINDS.map(c=>`<option>${c}</option>`).join('')}</select>`;
+  const v=ty==='date'?today():'';
+  return `<label>${l}</label><input id="f_${k}" type="${ty}" ${ty==='number'?'inputmode="decimal" step="any"':''} value="${v}">`}).join('')+
+  `<div class="row" style="margin-top:16px;gap:10px"><button class="btn" id="fsave">حفظ</button><button class="btn ghost" id="fcancel" style="width:40%">إلغاء</button></div>`);
+ $('#fcancel').onclick=closeSheet;
+ $('#fsave').onclick=()=>{
+  const e={};
+  for(const [k,,ty] of cfg.f){let v=$('#f_'+k).value.trim();e[k]=ty==='number'?(v===''?undefined:Number(v)):v;}
+  if(['fuel','expense','service'].includes(type)&&!(e.amount>=0)){toast('اكتب المبلغ');return;}
+  if(type==='odo'&&!(e.odo>0)){toast('اكتب قراءة العداد');return;}
+  if(type==='service'&&!(e.odo>0)){toast('اكتب العداد');return;}
+  addEntry(type,e);
+ };
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async ev=>{
+ const el=ev.target.closest('[data-tab],[data-add],[data-del],#gsi,#psave,#cadd,#jgo,#signout,#psavename');if(!el)return;
+ if(el.dataset.tab){tab=el.dataset.tab;render();window.scrollTo(0,0);return;}
+ if(el.dataset.add){openForm(el.dataset.add);return;}
+ if(el.dataset.del){const b=el;if(b.dataset.arm){delEntry(b.dataset.del);}else{b.dataset.arm='1';b.textContent='؟';setTimeout(()=>{b.dataset.arm='';b.textContent='×'},2500);}return;}
+ if(el.id==='gsi'){signIn();return;}
+ if(el.id==='psave'){saveDay();return;}
+ if(el.id==='cadd'){const n=$('#cname').value.trim();if(!n){toast('اكتب اسم العربية');return;}makeCar(n);return;}
+ if(el.id==='jgo'){const c=$('#jcode').value.trim();if(!c){toast('اكتب الكود');return;}joinCar(c);return;}
+ if(el.id==='signout'){if(unsub)unsub();await signOut(auth);return;}
+ if(el.id==='psavename'){const n=$('#pname').value.trim();profile.name=n;await setDoc(doc(db,'drivers',U.uid),{name:n,email:U.email,at:Date.now()},{merge:true});toast('اتحفظ');render();return;}
+});
+
+onAuthStateChanged(auth,async user=>{
+ U=user;
+ if(!U){if(unsub){unsub();unsub=null;}car=null;entries=[];days={};profile={};render();return;}
+ try{
+  await loadAll();
+  if(!profile.name){profile.name=U.displayName||'';await setDoc(doc(db,'drivers',U.uid),{name:profile.name,email:U.email,at:Date.now()},{merge:true});}
+ }catch(e){console.error(e);toast('مش قادر أحمّل بياناتك');}
+ render();
+});
+render();
+</script></body></html>
