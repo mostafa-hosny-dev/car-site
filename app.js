@@ -9,6 +9,7 @@ const $=s=>document.querySelector(s);
 const PF=OWNER?'A':'S';const ls=(k,d)=>{try{const v=localStorage.getItem(PF+k);return v?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(PF+k,JSON.stringify(v))}catch(e){}};
 const nf=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:1});
+const nf2=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 const money=n=>nf(Math.round(n))+' ج';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -55,7 +56,7 @@ const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.9A8.6 8.6 0 1 1 11.1 3a6.9 6.9 0 0 0 9.9 9.9z"/></svg>';
 function topRight(){const light=document.documentElement.getAttribute('data-theme')==='light';return `<div class="tr">${statusBar()}<button class="tbtn" id="themeBtn" aria-label="${light?'الوضع الداكن':'الوضع الفاتح'}">${light?MOON:SUN}</button></div>`}
 function title(e){return {fuel:'بنزين',service:'صيانة: '+esc(e.kind),expense:esc(e.category||'مصروف'),km:'كيلومترات اليوم',odo:'قراءة العداد'}[e.type]||e.type}
-function detail(e){const p=[];if(e.type==='fuel'&&e.liters)p.push(nf(e.liters)+' لتر');if(e.type==='km')p.push(nf(e.km)+' كم');if(e.type==='odo')p.push(nf(e.odo)+' كم');else if(+e.odo>0)p.push('عداد '+nf(e.odo));if(e.type==='service'&&+e.nextKm>0)p.push('التالية بعد '+nf(e.nextKm)+' كم');if(e.note)p.push(esc(e.note));return p.join(' · ')}
+function detail(e){const p=[];if(e.type==='fuel'&&e.liters)p.push(nf2(e.liters)+' لتر');if(e.type==='km')p.push(nf(e.km)+' كم');if(e.type==='odo')p.push(nf(e.odo)+' كم');else if(+e.odo>0)p.push('عداد '+nf(e.odo));if(e.type==='service'&&+e.nextKm>0)p.push('التالية بعد '+nf(e.nextKm)+' كم');if(e.note)p.push(esc(e.note));return p.join(' · ')}
 function entryRow(e){
  const w=whoOf(e);const a=['fuel','service','expense'].includes(e.type)?`<div class="amt">${money(e.amount)}</div>`:'';
  const canDel=canEdit(e);
@@ -78,7 +79,7 @@ function tCar(){
  const by={};S.all.forEach(e=>{if(['fuel','service','expense'].includes(e.type)){const k=e.who==='guest'?'guest:'+(e.gname||'').trim():e.who;const o=by[k]||(by[k]={e,amt:0});o.amt+=+e.amount}});
  return `<div class="top"><div><h1>عربيتي</h1><div class="sub">مشتركة بين مصطفى ويوسف والضيوف</div></div>${topRight()}</div>
  <div class="card"><h2>عداد العربية</h2><div class="big">${S.odo?nf(S.odo)+' كم':'—'}</div><div class="row" style="margin-top:12px"><button class="btn sm" data-add="odo">+ قراءة العداد</button></div></div>
- <div class="card"><div class="row"><h2 style="margin:0">سعر بنزين 92 الرسمي</h2>${(OWNER||me==='mostafa')?'<button class="btn sm ghost" id="priceBtn">تحديث السعر</button>':''}</div><div class="big">${nf(price92())} ج <span class="unit">/ لتر</span></div><div class="note">${priceDay()?'آخر تحديث للسعر: '+esc(priceDay()):'السعر الافتراضي'} · بيتحدّث تلقائي لما السعر الرسمي في مصر يتغير.</div></div>
+ <div class="card"><div class="row"><h2 style="margin:0">سعر بنزين 92 الرسمي</h2>${(OWNER||me==='mostafa')?'<button class="btn sm ghost" id="priceBtn">تحديث السعر</button>':''}</div><div class="big">${nf2(price92())} ج <span class="unit">/ لتر</span></div><div class="note">${priceDay()?'آخر تحديث للسعر: '+esc(priceDay()):'السعر الافتراضي'} · بيتحدّث تلقائي لما السعر الرسمي في مصر يتغير.</div></div>
  <div class="card"><h2>تكلفة الكيلومتر (تقديرية)</h2><div class="big">${S.cpkOk?nf(S.cpk)+' ج':'—'}</div><div class="note">${S.cpkOk?`${money(S.B.cost)} بنزين وصيانة على ${nf(S.B.km)} كم${S.B.src==='odo'?' (من قراءات العداد)':' (من الكيلومترات المسجلة)'}`:'محتاجة بنزين أو صيانة مسجلة، و٥٠ كم على الأقل عشان الرقم يبقى معنى.'}</div></div>
  <div class="card"><h2>المصاريف حسب النوع</h2><div class="grid2"><div class="stat"><span>بنزين</span><b>${money(fuel)}</b></div><div class="stat"><span>صيانة</span><b>${money(svc)}</b></div><div class="stat"><span>مصاريف تانية</span><b>${money(oth)}</b></div><div class="stat"><span>الإجمالي</span><b>${money(S.cost)}</b></div></div>
  <div class="note">${Object.keys(by).map(k=>`${whoTag(by[k].e)} دفع ${money(by[k].amt)}`).join(' &nbsp; ')}</div></div>
@@ -188,7 +189,7 @@ function openForm(type){
   `<div class="whoLine">هيتسجل باسم ${whoTag({who:me,gname:gname})}</div>`+
   `<div class="row" style="margin-top:16px;gap:10px"><button class="btn" id="fsave">حفظ</button><button class="btn ghost" id="fcancel" style="width:40%">إلغاء</button></div><div class="note" id="ferr" style="color:var(--bad)"></div>`;
  sheet(html);
- if(type==='fuel'){const up=()=>{const a=+($('#f_amount').value||0),p=price92();$('#fcalc').innerHTML=a>0?`= <b>${nf(litersOf(a))} لتر</b> · سعر 92 الرسمي ${nf(p)} ج/لتر`:`اكتب المبلغ وأنا أحسب اللترات على سعر 92 الرسمي (${nf(p)} ج/لتر)`};$('#f_amount').addEventListener('input',up);up()}
+ if(type==='fuel'){const up=()=>{const a=+($('#f_amount').value||0),p=price92();$('#fcalc').innerHTML=a>0?`= <b>${nf2(litersOf(a))} لتر</b> · سعر 92 الرسمي ${nf2(p)} ج/لتر``:اكتب المبلغ وأنا أحسب اللترات على سعر 92 الرسمي (${nf2(p)} ج/لتر)`};$('#f_amount').addEventListener('input',up);up()}
  $('#fcancel').onclick=closeSheet;
  $('#fsave').onclick=()=>{
   const e={id:type+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type,who:me,ts:Date.now()};
