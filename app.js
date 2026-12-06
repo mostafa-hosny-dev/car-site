@@ -13,11 +13,26 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let entries=ls('cc.entries',[]),queue=ls('cc.queue',[]),me=OWNER?'mostafa':ls('cc.me',null),tab=OWNER?'profit':'today',profit=ls('cc.profit',{}),online=null,syncing=false,lastSync=ls('cc.last',0);
 const view=()=>{const m=new Map(entries.map(e=>[e.id,e]));queue.forEach(o=>{if(o.op==='del')m.delete(o.id);else m.set(o.entry.id,o.entry)});return [...m.values()]};
+function kmByDay(){
+ const m={};
+ view().forEach(e=>{if(e.type==='km')m[e.date]=(m[e.date]||0)+(+e.km||0)});
+ Object.keys(profit).forEach(k=>{const v=+((profit[k]||{}).km);if(v>0)m[k]=v});
+ return m;
+}
+function basis(){
+ const all=view();let cost=0,km=0;
+ all.forEach(e=>{if(e.type==='fuel'||e.type==='service')cost+=+e.amount||0});
+ const KB=kmByDay();Object.keys(KB).forEach(k=>{km+=KB[k]});
+ let src='km';
+ if(!(km>0)){const od=all.filter(e=>+e.odo>0).map(e=>+e.odo);if(od.length>1){const sp=Math.max.apply(null,od)-Math.min.apply(null,od);if(sp>0){km=sp;src='odo'}}}
+ const ok=cost>0&&km>=50;
+ return {cost,km,src,ok,cpk:ok?cost/km:0};
+}
 function stats(){
  const all=view();let cost=0,km=0,odo=0,minOdo=1e12;
  all.forEach(e=>{if(['fuel','service','expense'].includes(e.type))cost+=+e.amount||0;if(e.type==='km')km+=+e.km||0;if(+e.odo>0){odo=Math.max(odo,+e.odo);minOdo=Math.min(minOdo,+e.odo)}});
- if(!km&&odo>minOdo)km=odo-minOdo;
- return {all,cost,km,odo,cpk:km>0?cost/km:0};
+ const B=basis();
+ return {all,cost,km:km||B.km,odo,cpk:B.cpk,cpkOk:B.ok,B};
 }
 function dues(S){
  const last={};
@@ -50,7 +65,7 @@ function tCar(){
  const by={};S.all.forEach(e=>{if(['fuel','service','expense'].includes(e.type))by[e.who]=(by[e.who]||0)+ +e.amount});
  return `<div class="top"><div><h1>عربيتي</h1><div class="sub">مشتركة بين مصطفى ويوسف</div></div>${statusBar()}</div>
  <div class="card"><h2>عداد العربية</h2><div class="big">${S.odo?nf(S.odo)+' كم':'—'}</div><div class="row" style="margin-top:12px"><button class="btn sm" data-add="odo">+ قراءة العداد</button></div></div>
- <div class="card"><h2>تكلفة الكيلومتر الحقيقية</h2><div class="big">${S.cpk?nf(S.cpk)+' ج':'—'}</div><div class="note">${S.km?`${money(S.cost)} مصاريف على ${nf(S.km)} كم`:'محتاجة كيلومترات مسجلة ومصاريف عشان تتحسب.'}</div></div>
+ <div class="card"><h2>تكلفة الكيلومتر (تقديرية)</h2><div class="big">${S.cpkOk?nf(S.cpk)+' ج':'—'}</div><div class="note">${S.cpkOk?`${money(S.B.cost)} بنزين وصيانة على ${nf(S.B.km)} كم${S.B.src==='odo'?' (من قراءات العداد)':' (من الكيلومترات المسجلة)'}`:'محتاجة بنزين أو صيانة مسجلة، و٥٠ كم على الأقل عشان الرقم يبقى معنى.'}</div></div>
  <div class="card"><h2>المصاريف حسب النوع</h2><div class="grid2"><div class="stat"><span>بنزين</span><b>${money(fuel)}</b></div><div class="stat"><span>صيانة</span><b>${money(svc)}</b></div><div class="stat"><span>مصاريف تانية</span><b>${money(oth)}</b></div><div class="stat"><span>الإجمالي</span><b>${money(S.cost)}</b></div></div>
  <div class="note">${Object.keys(by).map(w=>`${whoTag(w)} دفع ${money(by[w])}`).join(' &nbsp; ')}</div></div>
  <div class="card"><h2>الصيانة الجاية</h2>${dueRows(D)}</div>`}
@@ -65,26 +80,68 @@ function tExp(){
  return `<div class="top"><div><h1>المصروفات</h1><div class="sub">البنزين وأي مصروف على العربية</div></div>${statusBar()}</div>
  <div class="card"><h2>مصاريف الشهر ده</h2><div class="big">${money(m)}</div><div class="row" style="margin-top:12px"><button class="btn sm" data-add="expense">+ مصروف</button><button class="btn sm ghost" data-add="fuel">+ بنزين</button></div></div>
  <div class="card"><h2>كل المصروفات</h2>${list.length?list.map(entryRow).join(''):'<div class="empty">لسه مفيش مصروفات</div>'}</div>`}
-function pStat(from,to){let inc=0,km=0,days=0;Object.keys(profit).forEach(d=>{if(d>=from&&d<=to){inc+=+profit[d].income||0;km+=+profit[d].km||0;days++}});return {inc,km,days}}
-function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dayNet(r){if(!r||r.cpk==null||r.income==null)return null;return (+r.income||0)-(+r.km||0)*r.cpk}
+function pAgg(from,to){
+ let inc=0,km=0,days=0,net=0,miss=0;
+ Object.keys(profit).forEach(k=>{if(k>=from&&k<=to){const r=profit[k];days++;inc+=+r.income||0;km+=+r.km||0;const n=dayNet(r);if(n==null)miss++;else net+=n}});
+ return {inc,km,days,net,miss};
+}
+function odoCheck(d){
+ const all=view().filter(e=>+e.odo>0);
+ const mine=all.filter(e=>e.date===d).map(e=>+e.odo);
+ if(profit[d]&&+profit[d].odo>0)mine.push(+profit[d].odo);
+ const cur=mine.length?Math.max.apply(null,mine):0;
+ const prevE=all.filter(e=>e.date<d).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0))[0];
+ if(!cur)return {cur:0,prev:0,dist:0,km:0,diff:0,state:'none'};
+ if(!prevE)return {cur,prev:0,dist:0,km:0,diff:0,state:'first'};
+ let km=0;const KB=kmByDay();Object.keys(KB).forEach(k=>{if(k>prevE.date&&k<=d)km+=KB[k]});
+ const dist=cur-(+prevE.odo||0);
+ if(!(dist>0))return {cur,prev:+prevE.odo,dist:0,km,diff:0,state:'stale',prevDate:prevE.date};
+ const diff=Math.abs(dist-km);
+ const state=(km>0&&diff<=Math.max(10,km*0.1))?'ok':'off';
+ return {cur,prev:+prevE.odo,dist,km,diff,state,prevDate:prevE.date};
+}
 function tProfit(){
- const S=stats(),d=today(),p=profit[d]||{};const cpk=S.cpk;
- const dayNet=(p.income||0)-(p.km||0)*cpk;
- const now=new Date(),dow=(now.getDay()+1)%7;const ws=new Date(now);ws.setDate(now.getDate()-dow);
- const W=pStat(dstr(ws),d),M=pStat(d.slice(0,8)+'01',d);
- const wn=W.inc-W.km*cpk,mn=M.inc-M.km*cpk;
- const days=Object.keys(profit).sort().reverse().slice(0,10);
+ const S=stats(),B=basis(),d=today(),p=profit[d]||{};
+ const net=dayNet(p),oc=odoCheck(d);
+ const now=new Date(),dow=(now.getDay()+1)%7,ws=new Date(now);ws.setDate(now.getDate()-dow);
+ const W=pAgg(dstr(ws),d),M=pAgg(d.slice(0,8)+'01',d);
+ const days=Object.keys(profit).sort().reverse().slice(0,12);
+ const agg=(lbl,A)=>`<div class="card stat"><span>${lbl} (تقديري)</span><b class="${A.net<0?'neg':'pos'}">${A.days&&A.days>A.miss?money(A.net):'مش متاح'}</b><span>${nf(A.km)} كم · ${nf(A.days)} يوم${A.miss?` · ${nf(A.miss)} يوم مش محسوب`:''}</span></div>`;
+ const resultCard=p.income==null
+  ?'<div class="empty">اكتب رقمين من إن درايف وسجّل</div>'
+  :`<div class="row"><span>الدخل</span><b>${money(p.income)}</b></div>
+    <div class="row" style="margin-top:6px"><span>الكيلومترات</span><b>${nf(p.km)} كم</b></div>
+    ${net==null
+      ?`<div class="row" style="margin-top:10px"><span>صافي الربح التقديري</span><b class="big">مش متاح</b></div>
+        <div class="note" style="color:var(--warn)">${B.ok?'اليوم ده اتسجل قبل ما تكون فيه تكلفة حقيقية. اضغط الزرار تحت وأنا أحسبه بالمتوسط اللي عندي دلوقتي وأثبته.':'مش هينفع أقولك صافي من غير تكلفة حقيقية. سجّل بنزين أو صيانة في صفحة عربيتي (ومعاهم ٥٠ كم على الأقل)، وبعدها الصافي يتحسب.'}</div>
+        ${B.ok?`<div style="margin-top:12px"><button class="btn sm" data-recalc="${d}">احسبه بالمتوسط الحالي (${nf(B.cpk)} ج/كم)</button></div>`:''}`
+      :`<div class="row" style="margin-top:6px"><span>تكلفة العربية (${nf(p.km)} كم × ${nf(p.cpk)} ج)</span><b class="neg">${money((+p.km||0)*p.cpk)}</b></div>
+        <div class="row" style="margin-top:10px"><span>صافي الربح التقديري</span><b class="big ${net<0?'neg':'pos'}">${money(net)}</b></div>
+        <div class="note">المتوسط المستخدم ${nf(p.cpk)} ج/كم${p.basis?`، محسوب من ${money(p.basis.cost)} بنزين وصيانة على ${nf(p.basis.km)} كم${p.basis.src==='odo'?' (من قراءات العداد)':' (من الكيلومترات المسجلة)'}`:''}. الرقم مثبت على اليوم ده، ومش هيتغير لما تضيف مصاريف جديدة.</div>`}`;
+ const odoLine=oc.state==='none'
+  ?'<div class="note">اكتب قراءة العداد فوق (اختياري) وأنا أقارنها بإن درايف وأحفظها في صفحة العربية.</div>'
+  :oc.state==='first'
+   ?`<div class="row"><span>قراءة العداد</span><b>${nf(oc.cur)} كم</b></div><div class="note">أول قراءة، محتاج قراءة تانية بعدها عشان أقارن المسافة.</div>`
+   :oc.state==='stale'
+    ?`<div class="row"><span>قراءة العداد</span><b>${nf(oc.cur)} كم</b></div><div class="note">القراءة اللي قبلها (${oc.prevDate}) ${nf(oc.prev)} كم، فمفيش مسافة أقارنها.</div>`
+    :`<div class="row"><span>من قراءة العداد (${oc.prevDate} → النهاردة)</span><b>${nf(oc.dist)} كم</b></div>
+      <div class="row" style="margin-top:6px"><span>من إن درايف في نفس الفترة</span><b>${nf(oc.km)} كم</b></div>
+      <div class="row" style="margin-top:10px"><span>الفرق</span><b class="${oc.state==='ok'?'pos':'neg'}">${nf(oc.diff)} كم</b></div>
+      <div class="note" style="${oc.state==='ok'?'':'color:var(--warn)'}">${oc.state==='ok'?'الرقمين متقاربين، المسافة متأكدة.':'فيه فرق كبير بين العداد وإن درايف. راجع الكيلومترات أو قراءة العداد.'}</div>`;
  return `<div class="top"><div><h1>الأرباح</h1><div class="sub">عندك إنت بس، مش بتتشارك</div></div>${statusBar()}</div>
  <div class="card"><h2>سجّل اليوم من شاشة إن درايف</h2>
   <label>صافي الدخل بعد العمولة (ج)</label><input id="pi" type="number" inputmode="decimal" value="${p.income??''}" placeholder="420">
   <label>كيلومترات اليوم</label><input id="pk" type="number" inputmode="decimal" value="${p.km??''}" placeholder="95">
-  <div style="margin-top:14px"><button class="btn" id="psave">سجّل اليوم</button></div></div>
- <div class="card"><h2>نتيجة اليوم</h2>${p.income!=null?`<div class="row"><span>الدخل</span><b>${money(p.income)}</b></div><div class="row" style="margin-top:6px"><span>تكلفة العربية (${nf(p.km)} كم × ${nf(cpk)} ج)</span><b class="neg">${money((p.km||0)*cpk)}</b></div><div class="row" style="margin-top:10px"><span>صافي الربح الحقيقي</span><b class="big ${dayNet<0?'neg':''}">${money(dayNet)}</b></div>`:'<div class="empty">اكتب رقمين من إن درايف وسجّل</div>'}
-  ${cpk?'':'<div class="note">تكلفة الكيلومتر لسه مش محسوبة. سجّل بنزين وصيانة في عربيتي عشان الرقم يبقى حقيقي.</div>'}</div>
- <div class="grid2"><div class="card stat"><span>صافي الأسبوع</span><b class="${wn<0?'neg':'pos'}">${money(wn)}</b><span>${nf(W.km)} كم · ${nf(W.days)} يوم</span></div><div class="card stat"><span>صافي الشهر</span><b class="${mn<0?'neg':'pos'}">${money(mn)}</b><span>${nf(M.km)} كم · ${nf(M.days)} يوم</span></div></div>
- <div class="card"><h2>الأيام</h2>${days.length?days.map(k=>{const x=profit[k],n=x.income-x.km*cpk;return `<div class="entry"><div class="main"><div class="t">${k}</div><div class="d">دخل ${money(x.income)} · ${nf(x.km)} كم</div></div><div class="amt ${n<0?'neg':'pos'}">${money(n)}</div><button class="x" data-pdel="${k}">×</button></div>`}).join(''):'<div class="empty">لسه مفيش أيام</div>'}
-  <div class="note">الدخل والأرباح محفوظة على تليفونك بس. الكيلومترات بس بتروح لصفحة العربية المشتركة.</div></div>`}
-
+  <label>قراءة العداد (اختياري، للتأكيد)</label><input id="podo" type="number" inputmode="decimal" value="${p.odo??''}" placeholder="45678">
+  <div style="margin-top:14px"><button class="btn" id="psave">سجّل اليوم</button></div>
+  <div class="note">الكيلومترات بتتبعت لصفحة العربية المشتركة، والدخل لأ. الدخل مش بيتخصم منه حاجة غير تكلفة عربيتك.</div></div>
+ <div class="card"><h2>نتيجة اليوم</h2>${resultCard}</div>
+ <div class="card"><h2>تأكيد العداد</h2>${odoLine}</div>
+ <div class="grid2">${agg('صافي الأسبوع',W)}${agg('صافي الشهر',M)}</div>
+ <div class="card"><h2>الأيام</h2>${days.length?days.map(k=>{const r=profit[k],n=dayNet(r);return `<div class="entry"><div class="main"><div class="t">${k}</div><div class="d">دخل ${money(r.income)} · ${nf(r.km)} كم${n==null?' · الصافي مش متاح':''}</div></div><div class="amt ${n==null?'':(n<0?'neg':'pos')}">${n==null?'—':money(n)}</div><button class="x" data-pdel="${k}">×</button></div>`}).join(''):'<div class="empty">لسه مفيش أيام</div>'}
+  <div class="note">الدخل والأرباح محفوظة على تليفونك بس. الكيلومترات وقراءة العداد بس بتروح لصفحة العربية المشتركة. تكلفة الكيلومتر تقدير من بنزين وصيانة صفحة العربية، ومابتتغيرش على يوم قديم بعد ما يتسجل.</div></div>`}
+function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const TABS=OWNER?[['profit','الأرباح',tProfit],['today','اليوم',tToday],['car','عربيتي',tCar],['maint','الصيانة',tMaint],['exp','مصروفات',tExp]]:[['today','اليوم',tToday],['car','عربيتي',tCar],['maint','الصيانة',tMaint],['exp','المصروفات',tExp]];
 
 function render(){
@@ -135,6 +192,7 @@ function toast(m){const t=document.createElement('div');t.className='toast';t.te
 
 /* ---- sync ---- */
 function push(op){queue.push(op);sv('cc.queue',queue);render();sync()}
+function pushMany(ops){ops.forEach(o=>queue.push(o));sv('cc.queue',queue);render();sync()}
 async function sync(){
  if(syncing||!API)return;syncing=true;
  try{
@@ -152,19 +210,27 @@ async function sync(){
 
 /* ---- events ---- */
 document.addEventListener('click',ev=>{
- const el=ev.target.closest('[data-tab],[data-add],[data-del],[data-me],[data-pdel],#psave');if(!el)return;
+ const el=ev.target.closest('[data-tab],[data-add],[data-del],[data-me],[data-pdel],[data-recalc],#psave');if(!el)return;
  if(el.dataset.tab){tab=el.dataset.tab;render();window.scrollTo(0,0)}
  else if(el.dataset.add)openForm(el.dataset.add);
  else if(el.dataset.me){me=el.dataset.me;sv('cc.me',me);render()}
  else if(el.dataset.del){const id=el.dataset.del;if(el.dataset.arm){push({op:'del',id})}else{el.dataset.arm=1;el.textContent='؟';el.style.color='var(--bad)';setTimeout(()=>{el.dataset.arm='';el.textContent='×';el.style.color=''},2500)}}
  else if(el.dataset.pdel){const k=el.dataset.pdel;if(el.dataset.arm){delete profit[k];sv('cc.profit',profit);render()}else{el.dataset.arm=1;el.textContent='؟';el.style.color='var(--bad)';setTimeout(()=>{el.dataset.arm='';el.textContent='×';el.style.color=''},2500)}}
  else if(el.id==='psave'){
-  const inc=parseFloat($('#pi').value),km=parseFloat($('#pk').value);
-  if(!(inc>=0)||!(km>=0)){toast('اكتب الرقمين');return}
-  profit[today()]={income:inc,km};sv('cc.profit',profit);
-  if(km>0)push({op:'put',entry:{id:'km-'+today()+'-mostafa',type:'km',who:'mostafa',km,date:today(),ts:Date.now()}});else render();
-  toast('اتسجل اليوم');
+  const d=today(),inc=parseFloat($('#pi').value),km=parseFloat($('#pk').value),odo=parseFloat($('#podo').value);
+  if(!(inc>=0)){toast('اكتب صافي الدخل');return}
+  if(!(km>=0)){toast('اكتب الكيلومترات');return}
+  const B=basis(),rec={income:inc,km,at:Date.now()};
+  if(B.ok){rec.cpk=B.cpk;rec.basis={cost:B.cost,km:B.km,src:B.src}}else rec.cpk=null;
+  if(odo>0)rec.odo=odo;
+  profit[d]=rec;sv('cc.profit',profit);
+  const ops=[];
+  if(km>0)ops.push({op:'put',entry:{id:'km-'+d+'-mostafa',type:'km',who:'mostafa',km,date:d,ts:Date.now()}});
+  if(odo>0)ops.push({op:'put',entry:{id:'odo-'+d+'-mostafa',type:'odo',who:'mostafa',odo,date:d,ts:Date.now()}});
+  if(ops.length)pushMany(ops);else render();
+  toast(rec.cpk==null?'اتسجل، بس الصافي لسه مش متاح':'اتسجل اليوم');
  }
+ else if(el.dataset.recalc){const k=el.dataset.recalc,r=profit[k],B=basis();if(!r||!B.ok)return;r.cpk=B.cpk;r.basis={cost:B.cost,km:B.km,src:B.src};sv('cc.profit',profit);render();toast('اتحسب بالمتوسط الحالي')}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 setInterval(()=>{if(!document.hidden)sync()},25000);
