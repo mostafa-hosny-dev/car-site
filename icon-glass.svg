@@ -1,22 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
-<radialGradient id="bg" cx="50%" cy="18%" r="80%"><stop offset="0" stop-color="#0d3527"/><stop offset="60%" stop-color="#06140f"/><stop offset="1" stop-color="#03100b"/></radialGradient>
-<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".30"/><stop offset="45%" stop-color="#ffffff" stop-opacity=".07"/><stop offset="100%" stop-color="#2ee59d" stop-opacity=".16"/></linearGradient>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
-<linearGradient id="car" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8dffcf"/><stop offset="100%" stop-color="#2ee59d"/></linearGradient>
-<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+<radialGradient id="bg" cx="50%" cy="16%" r="82%"><stop offset="0" stop-color="#0e3a2a"/><stop offset="58%" stop-color="#06140f"/><stop offset="1" stop-color="#03100b"/></radialGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".32"/><stop offset="46%" stop-color="#ffffff" stop-opacity=".07"/><stop offset="100%" stop-color="#2ee59d" stop-opacity=".17"/></linearGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".6"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<linearGradient id="car" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6ffdc"/><stop offset="100%" stop-color="#2ee59d"/></linearGradient>
+<filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="20"/></filter>
 </defs>
 <rect width="512" height="512" fill="url(#bg)"/>
-<circle cx="150" cy="120" r="120" fill="#2ee59d" opacity=".18" filter="url(#soft)"/>
-<circle cx="380" cy="400" r="130" fill="#14a36b" opacity=".18" filter="url(#soft)"/>
-<rect x="56" y="56" width="400" height="400" rx="116" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".45" stroke-width="6"/>
-<path d="M96 150 Q256 66 416 150 L416 96 Q256 20 96 96 Z" fill="url(#gloss)" opacity=".5"/>
-<rect x="56" y="56" width="400" height="400" rx="116" fill="none" stroke="#2ee59d" stroke-opacity=".35" stroke-width="3"/>
+<circle cx="146" cy="120" r="118" fill="#2ee59d" opacity=".2" filter="url(#soft)"/>
+<circle cx="386" cy="404" r="128" fill="#14a36b" opacity=".2" filter="url(#soft)"/>
+<rect x="56" y="56" width="400" height="400" rx="116" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".42" stroke-width="6"/>
+<path d="M104 152 Q256 74 408 152 L408 104 Q256 34 104 104 Z" fill="url(#gloss)" opacity=".45"/>
+<rect x="56" y="56" width="400" height="400" rx="116" fill="none" stroke="#2ee59d" stroke-opacity=".38" stroke-width="3"/>
 <g>
-<path d="M140 320 v-42 l22-56 a26 26 0 0 1 24-16 h100 a26 26 0 0 1 24 16 l22 56 v42" fill="none" stroke="url(#car)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M140 320 h232" stroke="url(#car)" stroke-width="20" stroke-linecap="round"/>
-<path d="M162 250 h188" stroke="#8dffcf" stroke-width="14" stroke-linecap="round" opacity=".75"/>
-<circle cx="190" cy="352" r="26" fill="#06140f" stroke="#2ee59d" stroke-width="16"/>
-<circle cx="322" cy="352" r="26" fill="#06140f" stroke="#2ee59d" stroke-width="16"/>
+<path d="M150 300 L190 238 Q200 224 217 224 H295 Q312 224 322 238 L362 300 Z" fill="url(#car)"/>
+<rect x="122" y="292" width="268" height="62" rx="24" fill="url(#car)"/>
+<path d="M196 244 L178 290 H238 V244 Z" fill="#06140f" opacity=".82"/>
+<path d="M254 244 V290 H334 L316 244 Z" fill="#06140f" opacity=".82"/>
+<circle cx="180" cy="356" r="30" fill="#06140f" stroke="url(#car)" stroke-width="16"/>
+<circle cx="332" cy="356" r="30" fill="#06140f" stroke="url(#car)" stroke-width="16"/>
+<path d="M140 306 H372" stroke="#eafff5" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
 </g>
 </svg>
