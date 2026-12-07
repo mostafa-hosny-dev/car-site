@@ -179,7 +179,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 setInterval(()=>{if(!document.hidden)sync()},25000);
 window.addEventListener('online',sync);
-if('serviceWorker' in navigator)navigator.serviceWorker.register(window.SW_PATH||'sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register(window.SW_PATH||'sw.js',{updateViaCache:'none'}).catch(()=>{});
 (function(){const q=new URLSearchParams(location.search).get('theme');if(q==='light'||q==='dark'){sv('cc.theme',q);applyTheme(q);return}applyTheme(ls('cc.theme',null)||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))})();
 render();sync();
 })();
